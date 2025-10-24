@@ -1,0 +1,85 @@
+---
+title: "DATA 606 Project Proposal"
+author: "Sachi Kapoor"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    toc: false
+    number_sections: false
+---
+
+## Research question
+**Which factors are most associated with penguin body mass?**  
+Focusing on: species, sex, and flipper length.
+
+## Data & cases
+- **Cases:** Individual penguins observed at Palmer Station, Antarctica.  
+- **How many?** (computed below)
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+```{r packages}
+# install.packages("palmerpenguins") # if needed
+library(palmerpenguins); library(dplyr); library(ggplot2); library(tidyr)
+peng <- penguins |>
+  select(species, sex, flipper_length_mm, body_mass_g) |>
+  drop_na()
+nrow(peng)
+```
+
+## Method of data collection
+Field researchers measured wild penguins (standard morphometrics) over multiple seasons. Data curated for teaching via the **palmerpenguins** package.
+
+## Study type
+**Observational study** — describing associations only (no random assignment).
+
+## Data source
+Horst AM, Hill AP, Gorman KB (2020). *palmerpenguins: Palmer Archipelago (Antarctica) penguin data.* https://allisonhorst.github.io/palmerpenguins/
+
+## Variables
+- **Response:** `body_mass_g` (numeric)  
+- **Explanatory:** `species` (categorical), `sex` (categorical), `flipper_length_mm` (numeric)
+
+## Summary statistics
+```{r summaries}
+peng |>
+  summarise(
+    n = n(),
+    mean_mass = mean(body_mass_g),
+    sd_mass = sd(body_mass_g),
+    mean_flipper = mean(flipper_length_mm)
+  )
+```
+
+## Visuals (for the presentation)
+**1) Boxplot:** body mass by species & sex  
+```{r plot1}
+ggplot(peng, aes(x = species, y = body_mass_g, fill = sex)) +
+  geom_boxplot() +
+  labs(x = "Species", y = "Body mass (g)", title = "Body mass differs by species and sex") +
+  theme_minimal()
+```
+
+**2) Scatter + line:** body mass vs flipper length  
+```{r plot2}
+ggplot(peng, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "Flipper length (mm)", y = "Body mass (g)", title = "Heavier penguins tend to have longer flippers") +
+  theme_minimal()
+```
+
+## Takeaways 
+- Gentoo are typically heaviest; within species, **males > females** on average.  
+- **Body mass increases with flipper length**, suggesting a size–mass relationship.
+
+## Limitations
+Observational data; missingness handled by dropping rows; results specific to seasons/locations sampled.
+
+## Reproducibility
+Knit as HTML on Posit Cloud. Packages: `palmerpenguins`, `dplyr`, `ggplot2`.
+```{r}
+sessionInfo()
+```
